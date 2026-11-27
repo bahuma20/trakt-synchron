@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.5/phpunit.xsd" bootstrap="tests/bootstrap.php" cacheDirectory=".phpunit.cache" colors="true" failOnWarning="true" failOnRisky="true">
+  <php>
+    <server name="APP_ENV" value="test" force="true"/>
+    <server name="APP_DEBUG" value="1" force="true"/>
+    <server name="APP_SECRET" value="test-secret-no-production-use" force="true"/>
+    <server name="DATABASE_URL" value="sqlite:///:memory:" force="true"/>
+    <server name="TRAKT_CLIENT_ID" value="test-client" force="true"/>
+    <server name="TRAKT_REDIRECT_URI" value="https://localhost/auth/trakt/check" force="true"/>
+    <server name="TRAKT_ALLOWED_USERNAME" value="bahuma20" force="true"/>
+    <server name="TRAKT_ALLOWED_UUID" value="" force="true"/>
+    <server name="KERNEL_CLASS" value="App\Kernel"/>
+  </php>
+  <testsuites><testsuite name="application"><directory>tests</directory></testsuite></testsuites>
+</phpunit>

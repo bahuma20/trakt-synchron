@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}Stimmspur · Deine bekannten Synchronstimmen{% endblock %}</title>
+  <link rel="stylesheet" href="{{ asset('app.css') }}">
+  {% block styles %}{% endblock %}
+  <script src="{{ asset('app.js') }}" defer></script>
+</head>
+<body>
+{% block header %}<header class="header shell">
+  <a class="brand" href="{{ path('app_home') }}" aria-label="Stimmspur Startseite"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>stimmspur<span class="brand-dot">.</span></a>
+  {% if app.user %}
+    <nav class="account" aria-label="Konto">
+      <span class="account-name">{{ app.user.username }}</span>
+      <form action="{{ path('app_sync') }}" method="post"><input type="hidden" name="_token" value="{{ csrf_token('sync') }}"><button class="text-button" type="submit">Historie aktualisieren</button></form>
+      <form action="{{ path('app_logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="text-button" type="submit">Abmelden</button></form>
+    </nav>
+  {% endif %}
+</header>{% endblock %}
+<main class="shell">
+  {% for kind, messages in app.flashes %}{% for message in messages %}<div class="notice {{ kind }}" role="status">{{ message }}</div>{% endfor %}{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+{% block footer %}<footer class="shell footer"><span>Metadaten von <a href="https://trakt.tv" rel="noreferrer" target="_blank">Trakt</a> · Synchronbesetzung: <a href="https://www.synchronkartei.de" rel="noreferrer" target="_blank">Deutsche Synchronkartei</a> · IDs: <a href="https://www.wikidata.org" rel="noreferrer" target="_blank">Wikidata</a></span></footer>{% endblock %}
+</body>
+</html>

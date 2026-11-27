@@ -1,0 +1,35 @@
+name: trakt-synchron
+# Explicit services avoid the obsolete Symfony CLI installer in the installed recipe.
+scanner: false
+proxy:
+  appserver:
+    - trakt-synchron.lndo.site
+services:
+  appserver:
+    type: php:8.4
+    composer_version: false
+    db_client: false
+    via: apache:2.4
+    ssl: true
+    webroot: public
+    build_as_root:
+      - sh /app/tools/install-composer.sh
+  database:
+    type: mariadb:10.11
+    creds:
+      user: symfony
+      password: symfony
+      database: symfony
+tooling:
+  php:
+    service: appserver
+    cmd: php
+  composer:
+    service: appserver
+    cmd: composer
+  console:
+    service: appserver
+    cmd: php bin/console
+  test:
+    service: appserver
+    cmd: vendor/bin/phpunit

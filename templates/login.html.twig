@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Trakt Synchron · Login{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block body %}
+<section class="login-page">
+    <form action="{{ path('auth_trakt_start') }}" method="post">
+      <input type="hidden" name="_token" value="{{ csrf_token('login') }}">
+      <button class="button primary" type="submit" {% if not trakt_configured %}disabled{% endif %}>Mit Trakt anmelden</button>
+    </form>
+</section>
+{% endblock %}

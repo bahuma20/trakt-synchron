@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<p class="eyebrow">EINMALIG ZUORDNEN</p><h1>Den richtigen<br>Eintrag verbinden.</h1><p class="intro">Welcher Synchronkartei-Eintrag gehört zu <strong>{{ work.title }} ({{ work.year }})</strong>? Die bestätigte Zuordnung wird gespeichert.</p>
+{% if mappingError %}<div class="notice">{{ mappingError }}</div>{% endif %}
+{% if candidates %}<div class="candidate-list">{% for candidate in candidates %}<form method="post"><input type="hidden" name="_token" value="{{ csrf_token('mapping') }}"><input type="hidden" name="sk_id" value="{{ candidate.id }}"><span>{{ candidate.title }}</span><button class="button" type="submit">Diesen Eintrag verwenden</button></form>{% endfor %}</div>{% endif %}
+<form class="panel mapping-form" method="post"><input type="hidden" name="_token" value="{{ csrf_token('mapping') }}"><label for="sk-id">Synchronkartei-URL oder ID</label><p class="muted">Öffne den passenden {{ type == 'movie' ? 'Film' : 'Serieneintrag' }} in der <a href="https://www.synchronkartei.de/suche?q={{ work.title|url_encode }}" target="_blank" rel="noreferrer">Synchronkartei-Suche</a> und kopiere seine URL.</p><input id="sk-id" name="sk_id" placeholder="https://www.synchronkartei.de/{{ type == 'movie' ? 'film' : 'serie' }}/…" required maxlength="160"><button class="button primary">Zuordnung speichern</button></form>
+{% endblock %}

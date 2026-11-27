@@ -1,0 +1,20 @@
+security:
+  providers:
+    account:
+      id: App\Security\AccountProvider
+  firewalls:
+    main:
+      lazy: true
+      provider: account
+      custom_authenticators:
+        - App\Security\TraktAuthenticator
+      entry_point: App\Security\TraktAuthenticator
+      logout:
+        path: app_logout
+        target: app_login
+        enable_csrf: true
+  access_control:
+    - { path: ^/login$, roles: PUBLIC_ACCESS }
+    - { path: ^/auth/trakt, roles: PUBLIC_ACCESS }
+    - { path: ^/health$, roles: PUBLIC_ACCESS }
+    - { path: ^/, roles: ROLE_USER }

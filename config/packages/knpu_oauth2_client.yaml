@@ -1,0 +1,15 @@
+knpu_oauth2_client:
+  clients:
+    trakt:
+      type: generic
+      provider_class: League\OAuth2\Client\Provider\GenericProvider
+      client_id: '%env(TRAKT_CLIENT_ID)%'
+      # The generic bundle requires this option. Null omits it from token requests.
+      client_secret: null
+      redirect_route: '%env(TRAKT_REDIRECT_URI)%'
+      provider_options:
+        urlAuthorize: 'https://auth.trakt.tv/oauth/authorize'
+        urlAccessToken: 'https://auth.trakt.tv/oauth/token'
+        urlResourceOwnerDetails: 'https://api.trakt.tv/users/settings'
+        pkceMethod: S256
+        responseResourceOwnerId: user

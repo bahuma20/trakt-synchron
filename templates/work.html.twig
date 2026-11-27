@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ work.title }} · Stimmspur{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ path('app_home') }}">Zur Suche</a>
+<section class="work-heading"><img class="poster" src="{{ image_url(work.images.poster[0]|default(null)) }}" alt=""><div><p class="eyebrow">{{ type == 'movie' ? 'FILM' : 'SERIE' }} · {{ work.year }}</p><h1>{{ work.title }}</h1><p class="overview">{{ work.overview|default('')|slice(0, 340) }}{{ work.overview|default('')|length > 340 ? '…' }}</p></div></section>
+{% if type == 'show' %}
+<div class="episode-picker">
+  <form method="get"><label for="season">Staffel</label><select id="season" name="season" data-autosubmit><option value="">Staffel wählen</option>{% for s in seasons %}<option value="{{ s.number }}" {{ season is not null and season == s.number ? 'selected' }}>{{ s.number == 0 ? 'Extras / Specials' : 'Staffel ' ~ s.number }}</option>{% endfor %}</select><noscript><button class="button">Auswählen</button></noscript></form>
+  {% if season is not null %}<form method="get"><input type="hidden" name="season" value="{{ season }}"><label for="episode">Folge</label><select id="episode" name="episode" data-autosubmit><option value="">Folge wählen</option>{% for ep in episodes %}<option value="{{ ep.number }}" {{ episode == ep.number ? 'selected' }}>Folge {{ ep.number }} · {{ ep.title|default('Ohne Titel') }}</option>{% endfor %}</select><noscript><button class="button">Auswählen</button></noscript></form>{% endif %}
+</div>
+{% endif %}
+{% if type == 'movie' or (season is not null and episode is not null) %}
+<div class="section-heading"><div><p class="eyebrow">WER STECKT HINTER DER FIGUR?</p><h2>Die Besetzung{% if type == 'show' %} · S{{ '%02d'|format(season) }}E{{ '%02d'|format(episode) }}{% endif %}</h2></div><span class="muted">{{ cast|length }} Schauspieler</span></div>
+<div class="cast-grid">{% for credit in cast %}{% if credit.person.ids.trakt|default(null) %}<a class="actor-card" href="{{ path('app_voice', {type: type, id: id, person: credit.person.ids.trakt}|merge(type == 'show' ? {season: season, episode: episode} : {})) }}"><img src="{{ image_url(credit.image) }}" alt="" loading="lazy"><div><h3>{{ credit.person.name }}</h3><p>{{ credit.characters|join(' / ') ?: 'Rolle nicht angegeben' }}</p><span class="actor-action">Deutsche Stimme finden</span></div></a>{% endif %}{% else %}<div class="empty"><h3>Keine Besetzung vorhanden.</h3><p>Trakt liefert für diese Auswahl momentan keine Besetzungsdaten.</p></div>{% endfor %}</div>
+{% endif %}
+{% endblock %}

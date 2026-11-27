@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<a class="back-link" href="{{ path('app_work', {type: type, id: id}|merge(type == 'show' ? {season: season, episode: episode} : {})) }}">Zur Besetzung</a>
+<p class="eyebrow">{{ work.title }} · {{ actor.name }}</p><h1>Die deutsche<br><span class="accent">Stimme.</span></h1>
+{% if episodeUnconfirmed %}<div class="notice">Diese Folge konnte in der Synchronkartei nicht zugeordnet werden. Die folgenden Angaben stammen aus der Serienbesetzung und sind für die gewählte Folge nicht bestätigt.</div>{% endif %}
+<div class="speaker-choices">{% for credit in matches %}<article class="panel voice-choice"><span class="tag">{{ credit.role }}</span><h2>{{ credit.speaker }}</h2><p class="muted">spricht {{ credit.actor }}</p><a class="button primary" href="{{ path('app_speaker', {key: credit.speakerPath|split('/')|slice(-2, 1)|first}) }}">Woher kenne ich diese Stimme?</a></article>{% endfor %}</div>
+{% if matches|length > 1 %}<p class="muted">Es gibt mehrere Besetzungsangaben. Prüfe Rolle und Synchronfassung im <a href="https://www.synchronkartei.de{{ path }}" target="_blank" rel="noreferrer">Originaleintrag</a>.</p>{% endif %}
+{% if matches is empty %}<div class="notice">{{ actor.name }} konnte in der Synchronbesetzung nicht eindeutig gefunden werden. Wähle bei abweichender Schreibweise den passenden Darsteller aus.</div><div class="candidate-list">{% for credit in cast %}<a class="panel" href="{{ path('app_voice', {type: type, id: id, person: person, actor_path: credit.actorPath}|merge(type == 'show' ? {season: season, episode: episode} : {})) }}">{{ credit.actor }} · {{ credit.role }} <span class="muted">{{ credit.speaker }}</span></a>{% else %}<p>Für diesen Eintrag liegen keine auslesbaren Synchronbesetzungen vor.</p>{% endfor %}</div>{% endif %}
+<p class="muted small"><a href="https://www.synchronkartei.de{{ path }}" target="_blank" rel="noreferrer">Quelle: Deutsche Synchronkartei</a> · <a href="{{ path('app_voice', {type: type, id: id, person: person, remap: 1}|merge(type == 'show' ? {season: season, episode: episode} : {})) }}">Werkzuordnung ändern</a></p>
+{% endblock %}

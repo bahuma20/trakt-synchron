@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ speaker.name }} · Stimmspur{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('results.css') }}">{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ path('app_home') }}">Zur Suche</a><section class="page-heading compact"><p class="eyebrow">DIE STIMME HINTER DEINEN ERINNERUNGEN</p><h1>{{ speaker.name }}</h1><p class="intro">{{ total }} Sprechrollen. Welche davon sind dir schon begegnet?</p><a class="source-link" href="https://www.synchronkartei.de/person/{{ key }}/sprecher" target="_blank" rel="noreferrer">Profil in der Deutschen Synchronkartei</a></section>
+<section id="history-scan" data-endpoint="{{ path('app_matches', {key: key}) }}">
+  <div class="section-heading"><h2>Aus deiner Historie</h2><span class="tag mint">Deine Seherinnerungen</span></div>
+  <div class="scan-panel"><p id="scan-status" role="status" aria-live="polite">Deine Historie wird abgeglichen …</p><progress id="scan-progress" value="0" max="{{ max(total, 1) }}" aria-label="Fortschritt des Historienabgleichs"></progress><button id="scan-retry" class="button" hidden>Erneut versuchen</button></div>
+  <div id="history-results" class="credit-grid"></div><p id="history-empty" class="muted" hidden>Keine bestätigte Überschneidung mit deiner Historie gefunden.</p>
+  <p class="muted small">Die Historie belegt eine Sichtung. Welche Sprach- oder Synchronfassung du gehört hast, ist daraus nicht erkennbar.</p>
+  <div id="series-section" hidden><h3>Serie gesehen – konkrete Folge nicht bestätigt</h3><div id="series-results" class="credit-grid"></div></div>
+</section>
+<section class="more-roles">
+  <div class="section-heading"><h2>Weitere Sprechrollen</h2><span class="muted">Seite {{ page }} von {{ max(1, (total / 40)|round(0, 'ceil')) }}</span></div>
+  <div class="credit-grid">
+    {% for credit in credits %}
+      {% include '_credit_card.html.twig' with {credit: credit, index: (page - 1) * 40 + loop.index0} only %}
+    {% endfor %}
+  </div>
+  <nav class="pagination" aria-label="Sprechrollen-Seiten">{% if page > 1 %}<a class="button" href="{{ path('app_speaker', {key: key, page: page - 1}) }}">Vorherige Seite</a>{% endif %}{% if page * 40 < total %}<a class="button" href="{{ path('app_speaker', {key: key, page: page + 1}) }}">Weitere Rollen</a>{% endif %}</nav>
+</section>
+<noscript><div class="notice">Für den schrittweisen Historienabgleich bitte JavaScript aktivieren. Die Sprechrollen sind auch ohne JavaScript verfügbar.</div></noscript>
+<dialog id="actor-lightbox" class="actor-lightbox" aria-labelledby="actor-lightbox-caption">
+  <button type="button" class="lightbox-close" aria-label="Vergrößertes Foto schließen" autofocus>×</button>
+  <figure><img id="actor-lightbox-image" alt=""><figcaption id="actor-lightbox-caption"></figcaption></figure>
+</dialog>
+{% endblock %}

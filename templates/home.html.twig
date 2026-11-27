@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<section class="page-heading"><p class="eyebrow">FILME. SERIEN. BEKANNTE STIMMEN.</p><h1>Woher kenne ich<br>diese <span class="accent">Stimme?</span></h1><p class="intro">Starte mit einem Film oder einer Folge. Wir verbinden die Besetzung mit deinen Seherinnerungen.</p></section>
+<form class="search-form" action="{{ path('app_home') }}" method="get">
+  <label class="sr-only" for="search">Film oder Serie suchen</label><input id="search" type="search" name="q" value="{{ query }}" placeholder="Zum Beispiel Inception oder Breaking Bad" minlength="2" maxlength="150" required>
+  <label class="sr-only" for="type">Medientyp</label><select id="type" name="type"><option value="movie" {{ type == 'movie' ? 'selected' }}>Filme</option><option value="show" {{ type == 'show' ? 'selected' }}>Serien</option></select>
+  <button class="button primary" type="submit">Suchen</button>
+</form>
+{% if query %}
+<div class="section-heading"><h2>Suchergebnisse</h2><span class="muted">{{ results|length }} Treffer</span></div>
+<div class="work-grid">
+{% for result in results %}{% set work = attribute(result, type) %}
+  <a class="work-card" href="{{ path('app_work', {type: type, id: work.ids.trakt}) }}"><img src="{{ image_url(work.images.poster[0]|default(null)) }}" alt="" loading="lazy"><div><span class="tag">{{ type == 'movie' ? 'Film' : 'Serie' }} · {{ work.year|default('Jahr unbekannt') }}</span><h3>{{ work.title }}</h3><p class="muted">Besetzung entdecken</p></div></a>
+{% else %}<div class="empty"><h3>Kein passender Titel gefunden.</h3><p>Versuche den Originaltitel oder einen kürzeren Suchbegriff.</p></div>{% endfor %}
+</div>
+{% else %}<div class="empty start-empty"><span class="eyebrow">DEIN NÄCHSTER AHA-MOMENT</span><h2>Fang mit dem an, was du gerade schaust.</h2><p>Die Suche führt dich zur Besetzung – und von dort zur vertrauten Stimme.</p></div>{% endif %}
+{% endblock %}

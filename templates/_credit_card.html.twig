@@ -1,0 +1,23 @@
+<article class="credit-card" data-credit-index="{{ index }}">
+  <div class="credit-work">
+    <a class="credit-artwork" href="https://www.synchronkartei.de{{ credit.path }}" target="_blank" rel="noreferrer" tabindex="-1" aria-hidden="true">
+      <img class="work-poster" src="{{ credit.posterUrl }}" alt="" width="140" height="210" loading="lazy" decoding="async">
+    </a>
+    <div class="credit-content">
+      <div class="credit-heading">
+        <span class="tag">{{ credit.type == 'movie' ? 'Film' : 'Serie' }}{% if credit.year %} · {{ credit.year }}{% endif %}</span>
+        <h3><a href="https://www.synchronkartei.de{{ credit.path }}" target="_blank" rel="noreferrer">{{ credit.title }}</a></h3>
+      </div>
+      <div class="credit-person">
+        <a class="actor-photo-link" href="{{ credit.actorPhotoUrl }}" data-actor="{{ credit.actor }}" aria-label="Foto von {{ credit.actor }} vergrößern" aria-haspopup="dialog" target="_blank" rel="noreferrer"><img class="actor-portrait" src="{{ credit.actorPhotoUrl }}" alt="" width="48" height="48" loading="lazy" decoding="async"></a>
+        <div><p class="credit-actor">{{ credit.actor }}</p><p class="credit-role">als {{ credit.role ?: 'unbekannte Rolle' }}</p></div>
+      </div>
+      <div class="credit-actions">
+        <p class="credit-status">{% if credit.status|default('') == 'unseen' %}Kein Treffer in deiner Historie{% elseif credit.status|default('') == 'unmapped' %}Noch nicht mit Trakt zugeordnet{% else %}Noch nicht abgeglichen{% endif %}</p>
+        <a class="trakt-track" href="{{ credit.traktUrl|default('#') }}" target="_blank" rel="noreferrer" {% if credit.status|default('') != 'unseen' or not credit.traktUrl|default(null) %}hidden{% endif %}>Auf Trakt öffnen</a>
+        <a class="wikidata-contribute" href="{{ credit.wikidataUrl }}" {% if credit.status|default('') != 'unmapped' %}hidden{% endif %}>Wikidata-Zuordnung ergänzen</a>
+      </div>
+      <details><summary>Besetzungsangabe</summary><p class="muted small">{{ credit.note }}</p></details>
+    </div>
+  </div>
+</article>

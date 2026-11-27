@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block title %}Wikidata ergänzen · {{ credit.title }}{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ path('app_speaker', {key: key, page: (index / 40)|round(0, 'floor') + 1}) }}">Zur Ergebnisliste</a>
+<h1>Wikidata ergänzen</h1>
+<p class="intro">{{ credit.title }}{% if credit.year %} ({{ credit.year }}){% endif %} · {{ credit.type == 'movie' ? 'Film' : 'Serie' }}</p>
+<div class="panel contribution-summary">
+  <p>Einzutragende Eigenschaft: <a href="https://www.wikidata.org/wiki/Property:{{ property }}" target="_blank" rel="noreferrer">Deutsche Synchronkartei {{ credit.type == 'movie' ? 'Film-ID' : 'Serien-ID' }} ({{ property }})</a></p>
+  <label for="sk-value">Wert</label><div class="copy-row"><input id="sk-value" value="{{ credit.skId }}" readonly><button class="button" type="button" data-copy-target="sk-value">ID kopieren</button></div>
+  <p>Quelle: <a href="https://www.synchronkartei.de{{ credit.path }}" target="_blank" rel="noreferrer">{{ credit.title }} in der Synchronkartei</a></p>
+</div>
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if draft %}
+<section class="panel contribution-form">
+  <h2>Vorbereiteter Eintrag</h2>
+  <p>Ziel: <a href="{{ draft.itemUrl }}" target="_blank" rel="noreferrer">{{ draft.qid }} auf Wikidata prüfen</a></p>
+  <p>Prüfe Titel und Erscheinungsjahr des Zielobjekts. QuickStatements enthält die Eigenschaft, die ID und den Quellenlink. Dort kannst du den Vorschlag selbst veröffentlichen.</p>
+  <a class="button primary" href="{{ draft.url }}" target="_blank" rel="noreferrer">In QuickStatements öffnen</a>
+  <label for="qs-command">Vorbereitete Anweisung</label><textarea id="qs-command" rows="3" readonly>{{ draft.command }}</textarea><button class="button" type="button" data-copy-target="qs-command">Anweisung kopieren</button>
+</section>
+{% else %}
+<form class="panel contribution-form" method="post">
+  <input type="hidden" name="_token" value="{{ csrf_token('wikidata.contribute') }}">
+  <h2>Wikidata-Eintrag auswählen</h2>
+  <p><a href="{{ searchUrl }}" target="_blank" rel="noreferrer">„{{ credit.title }}“ auf Wikidata suchen</a></p>
+  {% if candidates %}<fieldset><legend>Suchvorschläge – bitte Titel und Jahr prüfen</legend>{% for candidate in candidates %}<label class="candidate-choice"><input type="radio" name="candidate" value="{{ candidate.id }}"><span><strong>{{ candidate.label|default(candidate.id) }}</strong> ({{ candidate.id }})<br><span class="muted">{{ candidate.description|default('Keine Beschreibung') }}</span></span><a href="https://www.wikidata.org/wiki/{{ candidate.id }}" target="_blank" rel="noreferrer">Ansehen</a></label>{% endfor %}</fieldset>{% endif %}
+  <label for="qid">Oder Q-ID / Wikidata-URL einfügen</label><input id="qid" name="qid" value="{{ item }}" placeholder="Q116701124 oder https://www.wikidata.org/wiki/…" maxlength="180">
+  <button class="button primary" name="action" value="prepare" type="submit">Eintrag vorbereiten</button>
+</form>
+{% endif %}
+<form class="panel contribution-form" method="post"><input type="hidden" name="_token" value="{{ csrf_token('wikidata.contribute') }}"><h2>Nach der Veröffentlichung</h2><p>Die Zuordnung kannst du hier ohne die normale Cache-Wartezeit erneut prüfen. Der Wikidata-Suchindex kann Änderungen zeitverzögert übernehmen.</p><button class="button" name="action" value="refresh" type="submit">Zuordnung neu prüfen</button></form>
+{% endblock %}

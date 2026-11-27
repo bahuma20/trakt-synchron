@@ -1,0 +1,30 @@
+framework:
+  secret: '%env(APP_SECRET)%'
+  router:
+    utf8: true
+  csrf_protection: true
+  session:
+    handler_id: null
+    save_path: '%kernel.project_dir%/var/sessions'
+    cookie_secure: auto
+    cookie_httponly: true
+    cookie_samesite: lax
+  http_client:
+    default_options:
+      timeout: 20
+      max_duration: 30
+      headers:
+        User-Agent: 'TraktSynchron/1.0 (private single-user application)'
+  php_errors:
+    log: true
+  cache:
+    app: App\Infrastructure\MetadataCache
+  lock: 'flock://%kernel.project_dir%/var/locks'
+  assets: ~
+when@test:
+  framework:
+    test: true
+    cache:
+      app: cache.adapter.array
+    session:
+      storage_factory_id: session.storage.factory.mock_file

@@ -1,0 +1,21 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    bind:
+      $appSecret: '%env(APP_SECRET)%'
+      $traktClientId: '%env(TRAKT_CLIENT_ID)%'
+      $allowedUsername: '%env(TRAKT_ALLOWED_USERNAME)%'
+      $allowedUuid: '%env(TRAKT_ALLOWED_UUID)%'
+  App\:
+    resource: '../src/'
+    exclude: '../src/{Kernel.php,Security/Account.php}'
+  Doctrine\DBAL\Connection:
+    factory: ['App\Infrastructure\Database', 'connect']
+    arguments: ['%env(DATABASE_URL)%']
+  App\Twig\ImageExtension:
+    arguments:
+      $projectSecret: '%env(APP_SECRET)%'
+  App\Infrastructure\MetadataCache:
+    class: Symfony\Component\Cache\Adapter\FilesystemAdapter
+    arguments: ['stimmspur-v1', 604800, '%kernel.project_dir%/var/data-cache']

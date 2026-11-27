@@ -1,0 +1,11 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/vendor/autoload.php';
+$input = new Symfony\Component\Console\Input\ArgvInput();
+$environment = $input->getParameterOption(['--env', '-e'], null, true);
+if (is_string($environment)) { $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = $environment; }
+(new Symfony\Component\Dotenv\Dotenv())->bootEnv(dirname(__DIR__).'/.env');
+$debug = !$input->hasParameterOption('--no-debug', true) && (bool) $_SERVER['APP_DEBUG'];
+$kernel = new App\Kernel($_SERVER['APP_ENV'], $debug);
+exit((new Symfony\Bundle\FrameworkBundle\Console\Application($kernel))->run($input));
