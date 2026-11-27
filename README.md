@@ -111,6 +111,8 @@ Der Workflow `.github/workflows/deploy.yml` installiert bei Push auf `main` oder
 
 Benötigt: PHP 8.4 für CLI und Web, MariaDB/MySQL, Bash, SSH und rsync. PHP-Erweiterungen: ctype, iconv, intl, mbstring, PDO-MySQL, sodium, DOM/XML; cURL empfohlen. Webroot ist ausschließlich `DEPLOY_ROOT/public/`.
 
+Die aktuellen Composer-Abhängigkeiten benötigen mindestens **PHP 8.4.1**. Die PHP-Version der Website und das per SSH aufgerufene CLI-PHP können unterschiedlich sein. Die Post-Deployment-Kommandos verwenden standardmäßig `php8.4`. Falls das Programm auf deinem Server anders heißt, im GitHub-Environment `production` die **Variable** `DEPLOY_PHP` setzen, beispielsweise auf `/usr/bin/php8.4` oder den tatsächlichen Hosting-Pfad. Mit `command -v php8.4` und anschließend `<pfad> -v` lässt sich das per SSH prüfen. Der gewählte Interpreter wird vor dem ersten Symfony-Kommando geprüft und für alle folgenden Kommandos verwendet.
+
 ```text
 /pfad/stimmspur/
   .env               # ausschließlich auf dem Server, APP_ENV=prod, APP_DEBUG=0
@@ -144,10 +146,10 @@ Anwendungssecrets bleiben auf dem Server in `.env`. Der SSH-Host-Key wird anhand
 In `deploy/post-deploy.sh` stehen die anschließenden Kommandos:
 
 ```bash
-php bin/console app:setup --no-interaction
-php bin/console cache:clear --no-warmup --env=prod --no-debug --no-interaction
-php bin/console cache:warmup --env=prod --no-debug --no-interaction
-php bin/console cache:pool:prune --no-interaction
+"$php_bin" bin/console app:setup --no-interaction
+"$php_bin" bin/console cache:clear --no-warmup --env=prod --no-debug --no-interaction
+"$php_bin" bin/console cache:warmup --env=prod --no-debug --no-interaction
+"$php_bin" bin/console cache:pool:prune --no-interaction
 ```
 
 ## Stand der Verifikation
